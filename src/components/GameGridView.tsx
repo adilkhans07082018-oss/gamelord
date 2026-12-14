@@ -35,7 +35,18 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
   const { games, totalPages, heroGames } = await getGamesData(page, 40, category, q);
 
   if (!games || games.length === 0) {
-    return (
+    const buildPageHref = (targetPage: number) => {
+    if (targetPage === 1 && !category && !q) {
+      return '/#games-grid';
+    }
+    const params = new URLSearchParams();
+    params.set('page', String(targetPage));
+    if (category) params.set('category', category);
+    if (q) params.set('q', q);
+    return `/browse?${params.toString()}#games-grid`;
+  };
+
+  return (
       <div className="min-h-screen flex flex-col items-center justify-center dark:bg-[#0a0a0a] bg-gray-50 text-center p-4">
         <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-white">
           {q ? `No results found for "${q}"` : 'No games found.'}
@@ -67,6 +78,17 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
       pages.push(i);
     }
     return pages;
+  };
+
+  const buildPageHref = (targetPage: number) => {
+    if (targetPage === 1 && !category && !q) {
+      return '/#games-grid';
+    }
+    const params = new URLSearchParams();
+    params.set('page', String(targetPage));
+    if (category) params.set('category', category);
+    if (q) params.set('q', q);
+    return `/browse?${params.toString()}#games-grid`;
   };
 
   return (
@@ -138,7 +160,7 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
         {/* Pagination Controls */}
         <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 my-16">
           <Link
-            href={page > 1 ? `/?page=1${category ? `&category=${encodeURIComponent(category)}` : ''}#games-grid` : '#games-grid'}
+            href={page > 1 ? buildPageHref(1) : '#games-grid'}
             prefetch={false}
             className={`flex items-center gap-1.5 px-4 sm:px-5 py-3 font-bold rounded-xl transition-all text-sm ${
               page > 1
@@ -151,7 +173,7 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
           </Link>
 
           <Link
-            href={page > 1 ? `/?page=${page - 1}${category ? `&category=${encodeURIComponent(category)}` : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}#games-grid` : '#games-grid'}
+            href={page > 1 ? buildPageHref(page - 1) : '#games-grid'}
             prefetch={false}
             className={`flex items-center gap-2 px-5 py-3 font-bold rounded-xl transition-all text-sm ${
               page > 1
@@ -167,7 +189,7 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
             {getPageNumbers().map((num) => (
               <Link
                 key={num}
-                href={`/?page=${num}${category ? `&category=${encodeURIComponent(category)}` : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}#games-grid`}
+                href={buildPageHref(num)}
                 prefetch={false}
                 className={`w-10 h-10 flex items-center justify-center font-bold rounded-xl transition-all text-sm ${
                   num === page
@@ -181,7 +203,7 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
           </div>
 
           <Link
-            href={page < totalPages ? `/?page=${page + 1}${category ? `&category=${encodeURIComponent(category)}` : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}#games-grid` : '#games-grid'}
+            href={page < totalPages ? buildPageHref(page + 1) : '#games-grid'}
             prefetch={false}
             className={`flex items-center gap-2 px-5 py-3 font-bold rounded-xl transition-all text-sm ${
               page < totalPages
@@ -194,7 +216,7 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
           </Link>
 
           <Link
-            href={page < totalPages ? `/?page=${totalPages}${category ? `&category=${encodeURIComponent(category)}` : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}#games-grid` : '#games-grid'}
+            href={page < totalPages ? buildPageHref(totalPages) : '#games-grid'}
             prefetch={false}
             className={`flex items-center gap-1.5 px-4 sm:px-5 py-3 font-bold rounded-xl transition-all text-sm ${
               page < totalPages

@@ -8,7 +8,7 @@ export default function SearchBar() {
   const q = searchParams.get('q') || '';
 
   return (
-    <form action="/" method="GET" className="relative group">
+    <form action="/browse" method="GET" className="relative group">
       <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
         <Search className="h-4 w-4 text-gray-400 group-hover:text-blue-500 transition-colors" />
       </div>

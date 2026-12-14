@@ -85,7 +85,7 @@ export default function MobileMenu({ categories }: { categories: string[] }) {
               {categories.map((c) => (
                 <Link 
                   key={c} 
-                  href={`/?category=${encodeURIComponent(c)}`} 
+                  href={`/browse?category=${encodeURIComponent(c)}`} 
                   prefetch={false}
                   onClick={toggleMenu}
                   className="pl-4 py-2 text-md text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg transition-colors"

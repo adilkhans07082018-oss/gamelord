@@ -204,7 +204,7 @@ export default async function GamePage({ params }: { params: { id: string } }) {
                  {game.categories && game.categories.length > 0 && game.categories.map((cat: string, index: number) => (
                    <Link 
                      key={index} 
-                     href={`/?category=${encodeURIComponent(cat)}`}
+                     href={`/browse?category=${encodeURIComponent(cat)}`}
                      className="bg-purple-600/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400 hover:bg-purple-600/20 dark:hover:bg-purple-500/30 hover:text-purple-700 dark:hover:text-purple-300 transition-colors px-3 py-1 text-xs font-bold uppercase rounded-lg border border-purple-600/20 cursor-pointer"
                    >
                      {cat}

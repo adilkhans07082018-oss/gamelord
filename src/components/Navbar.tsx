@@ -53,7 +53,7 @@ export default async function Navbar() {
                     ALL GAMES
                   </Link>
                   {categories.map((c: string) => (
-                    <Link key={c} href={`/?category=${encodeURIComponent(c)}`} prefetch={false} className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-white transition-colors">
+                    <Link key={c} href={`/browse?category=${encodeURIComponent(c)}`} prefetch={false} className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-white/5 hover:text-blue-600 dark:hover:text-white transition-colors">
                       {c}
                     </Link>
                   ))}
