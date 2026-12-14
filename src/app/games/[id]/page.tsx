@@ -3,6 +3,23 @@ import clientPromise from '@/lib/mongodb';
 import { notFound } from 'next/navigation';
 import { Suspense, cache } from 'react';
 export const revalidate = 3600; // Cache on Vercel CDN for 1 hour
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  try {
+    const client = await clientPromise;
+    const db = client.db('GameLord');
+    const recentGames = await db
+      .collection('games')
+      .find({}, { projection: { _id: 1 } })
+      .sort({ _id: -1 })
+      .limit(40)
+      .toArray();
+    return recentGames.map((g) => ({ id: g._id.toString() }));
+  } catch {
+    return [];
+  }
+}
 import Link from 'next/link';
 import { Download, HardDrive, Gamepad2, ArrowLeft } from 'lucide-react';
 import DynamicMediaGallery from '@/components/DynamicMediaGallery';
