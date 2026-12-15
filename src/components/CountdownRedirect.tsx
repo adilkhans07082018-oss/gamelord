@@ -13,7 +13,7 @@ export default function CountdownRedirect({
   adId: string;
 }) {
   const [timeLeft, setTimeLeft] = useState(15);
-  const [adState, setAdState] = useState<'loading' | 'loaded' | 'unavailable'>('loading');
+  const [adState, setAdState] = useState<'loading' | 'loaded' | 'blocked'>('loading');
   const adRef = useRef<HTMLDivElement>(null);
   const injectedRef = useRef(false);
 
@@ -31,10 +31,11 @@ export default function CountdownRedirect({
 
   // Inject Adsterra Script safely into empty container
   useEffect(() => {
-    if (!adRef.current || injectedRef.current) return;
+    const container = adRef.current;
+    if (!container || injectedRef.current) return;
 
     if (!isValidAdsterraKey) {
-      setAdState('unavailable');
+      setAdState('blocked');
       return;
     }
 
@@ -50,24 +51,27 @@ export default function CountdownRedirect({
     invokeScript.setAttribute('data-cfasync', 'false');
     invokeScript.src = `https://bellnewyork.org/22/${resolvedKey}`;
 
-    const timeout = setTimeout(() => {
-      setAdState((prev) => (prev === 'loading' ? 'unavailable' : prev));
-    }, 4500);
+    const observer = new MutationObserver(() => {
+      if (container.querySelector('iframe, img, a')) {
+        setAdState('loaded');
+        observer.disconnect();
+      }
+    });
+    observer.observe(container, { childList: true, subtree: true });
 
     invokeScript.onload = () => {
-      clearTimeout(timeout);
       setAdState('loaded');
     };
 
     invokeScript.onerror = () => {
-      clearTimeout(timeout);
-      setAdState('unavailable');
+      observer.disconnect();
+      setAdState('blocked');
     };
 
-    adRef.current.appendChild(confScript);
-    adRef.current.appendChild(invokeScript);
+    container.appendChild(confScript);
+    container.appendChild(invokeScript);
 
-    return () => clearTimeout(timeout);
+    return () => observer.disconnect();
   }, [resolvedKey, isValidAdsterraKey]);
 
   return (
@@ -83,7 +87,7 @@ export default function CountdownRedirect({
 
       <div className="p-8 w-full flex flex-col items-center">
         {/* Ad Space */}
-        {adState !== 'unavailable' && (
+        {adState !== 'blocked' && (
           <div className="w-full min-h-[90px] bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/5 rounded-xl mb-8 flex flex-col items-center justify-center p-2">
             <span className="text-[10px] text-gray-400 uppercase tracking-widest mb-2">
               Advertisement
