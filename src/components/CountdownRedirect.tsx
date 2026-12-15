@@ -87,11 +87,20 @@ export default function CountdownRedirect({
 
       <div className="p-8 w-full flex flex-col items-center">
         {/* Ad Space */}
-        {adState !== 'blocked' && (
-          <div className="w-full min-h-[90px] bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/5 rounded-xl mb-8 flex flex-col items-center justify-center p-2">
-            <span className="text-[10px] text-gray-400 uppercase tracking-widest mb-2">
-              Advertisement
-            </span>
+        <div className="w-full min-h-[90px] bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/5 rounded-xl mb-8 flex flex-col items-center justify-center p-2">
+          <span className="text-[10px] text-gray-400 uppercase tracking-widest mb-2">
+            Advertisement
+          </span>
+          {adState === 'blocked' ? (
+            <div className="w-[300px] py-8 px-4 flex flex-col items-center justify-center bg-gray-100 dark:bg-zinc-900 rounded border border-dashed border-gray-300 dark:border-white/10">
+              <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                Ad blocked by a browser extension or adblocker.
+              </p>
+              <p className="text-[11px] text-gray-400 mt-1">
+                Please disable adblockers on gamelord.site to support free downloads.
+              </p>
+            </div>
+          ) : (
             <div className="relative w-[300px] h-[250px] flex items-center justify-center">
               {adState === 'loading' && (
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-200 dark:bg-zinc-800 rounded animate-pulse pointer-events-none">
@@ -100,8 +109,8 @@ export default function CountdownRedirect({
               )}
               <div ref={adRef} className="w-[300px] h-[250px] flex items-center justify-center" />
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* Countdown / Download Button */}
         <div className="my-4 min-h-[120px] flex items-center justify-center">
