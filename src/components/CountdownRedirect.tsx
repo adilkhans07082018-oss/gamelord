@@ -96,7 +96,7 @@ export default function CountdownRedirect({
   }, [resolvedKey, isValidAdsterraKey]);
 
   return (
-    <div className="flex flex-col items-center justify-center bg-white dark:bg-[#151515] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/10 max-w-3xl w-full mx-auto text-center overflow-hidden">
+    <div className="flex flex-col items-center justify-center bg-white dark:bg-[#151515] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/10 max-w-4xl w-full mx-auto text-center overflow-hidden">
       {/* Header */}
       <div className="w-full bg-blue-600 p-6 text-white">
         <ShieldCheck className="w-12 h-12 mx-auto mb-2 opacity-90" />
