@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import HeroSlider from '@/components/HeroSlider';
 import AdBanner from '@/components/AdBanner';
+import NativeAdBanner from '@/components/NativeAdBanner';
 import FallbackImage from '@/components/FallbackImage';
 import { getGamesData } from '@/lib/games';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
@@ -157,7 +158,8 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
           </div>
         </section>
 
-        {/* Bottom Grid Ad Banner above Pagination */}
+        {/* Native 4:1 Ad Grid & Bottom Banner above Pagination */}
+        <NativeAdBanner />
         <AdBanner adsterraId="10ca52da0c6b521eecfc32bac678bc5f" width={300} height={250} className="my-8" />
 
         {/* Pagination Controls */}

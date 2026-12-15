@@ -25,6 +25,7 @@ import { Download, HardDrive, Gamepad2, ArrowLeft } from 'lucide-react';
 import DynamicMediaGallery from '@/components/DynamicMediaGallery';
 import { getOptimizedImageUrl } from '@/lib/image';
 import AdBanner from '@/components/AdBanner';
+import NativeAdBanner from '@/components/NativeAdBanner';
 
 // ==========================================
 // ðŸ’° MONETIZATION SETTINGS
@@ -246,6 +247,9 @@ export default async function GamePage({ params }: { params: { id: string } }) {
               </div>
             </section>
 
+            {/* Native Ad Banner between About and Install Guide */}
+            <NativeAdBanner />
+
             {/* Installation Guide */}
             <section className="bg-white dark:bg-[#151515] rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 dark:border-white/5">
               <div className="flex items-start gap-4 mb-6">
@@ -307,6 +311,17 @@ export default async function GamePage({ params }: { params: { id: string } }) {
                      No Links Available
                    </button>
                  )}
+
+                 {/* Sponsored Fast Mirror (Adsterra Smartlink) */}
+                 <a
+                   href="https://ardance.org/4/1773db6b4a257c898f577f3b133865d9"
+                   target="_blank"
+                   rel="noopener noreferrer nofollow sponsored"
+                   className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 shadow-md"
+                 >
+                   <Download className="w-4 h-4" />
+                   Fast Cloud Mirror <span className="text-xs opacity-90 font-semibold">[Sponsored]</span>
+                 </a>
                </div>
 
                <div className="pt-6 border-t border-gray-100 dark:border-white/10 space-y-4">

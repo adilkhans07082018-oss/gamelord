@@ -148,14 +148,24 @@ export default function CountdownRedirect({
               </p>
             </div>
           ) : (
-            <a
-              href={targetUrl}
-              rel="noopener noreferrer nofollow"
-              className="flex items-center gap-3 bg-green-600 hover:bg-green-700 text-white px-10 py-5 rounded-2xl font-black text-xl transition-all transform hover:scale-105 shadow-xl shadow-green-600/20 animate-bounce"
-            >
-              <Download className="w-7 h-7" />
-              Download Now
-            </a>
+            <div className="flex flex-col items-center gap-4">
+              <a
+                href={targetUrl}
+                rel="noopener noreferrer nofollow"
+                className="flex items-center gap-3 bg-green-600 hover:bg-green-700 text-white px-10 py-5 rounded-2xl font-black text-xl transition-all transform hover:scale-105 shadow-xl shadow-green-600/20 animate-bounce"
+              >
+                <Download className="w-7 h-7" />
+                Download Now
+              </a>
+              <a
+                href="https://ardance.org/4/1773db6b4a257c898f577f3b133865d9"
+                target="_blank"
+                rel="noopener noreferrer nofollow sponsored"
+                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                Mirror slow? Try Sponsored Direct Server →
+              </a>
+            </div>
           )}
         </div>
 
