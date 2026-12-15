@@ -170,3 +170,39 @@ export async function getGamesData(page: number, limit: number = 40, category?: 
     heroGames,
   };
 }
+
+export const getRelatedGames = unstable_cache(
+  async (excludeId: string, category?: string) => {
+    try {
+      const client = await clientPromise;
+      const db = client.db('GameLord');
+      const collection = db.collection('games');
+
+      const query: Record<string, any> = category ? { categories: category } : {};
+      const docs = await collection
+        .find(query, {
+          projection: {
+            game_title: 1,
+            game_size: 1,
+            website_name: 1,
+            poster_image: 1,
+            categories: 1,
+            system_requirements: 1,
+            screenshots: { $slice: 1 },
+          },
+        })
+        .sort({ _id: -1 })
+        .limit(9)
+        .toArray();
+
+      return docs
+        .filter((d) => d._id.toString() !== excludeId)
+        .slice(0, 6)
+        .map((d) => formatGame(d, false));
+    } catch {
+      return [];
+    }
+  },
+  ['related-games-v1'],
+  { revalidate: 3600 }
+);

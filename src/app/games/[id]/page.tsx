@@ -26,6 +26,9 @@ import DynamicMediaGallery from '@/components/DynamicMediaGallery';
 import { getOptimizedImageUrl } from '@/lib/image';
 import AdBanner from '@/components/AdBanner';
 import NativeAdBanner from '@/components/NativeAdBanner';
+import FallbackImage from '@/components/FallbackImage';
+import ShareButtons from '@/components/ShareButtons';
+import { getRelatedGames } from '@/lib/games';
 
 // ==========================================
 // ðŸ’° MONETIZATION SETTINGS
@@ -117,20 +120,29 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
   let cleanTitle = game.title.replace(/ free download/i, '').trim();
   cleanTitle = cleanTitle.replace(/&#038;/g, '&').replace(/&amp;/g, '&').replace(/&#8211;/g, '-').replace(/&#8217;/g, "'").replace(/&#8220;/g, '"').replace(/&#8221;/g, '"');
   
-  const desc = game.description 
-    ? (game.description.length > 150 ? game.description.substring(0, 150) + '...' : game.description) 
-    : `Download ${cleanTitle} for free on PC.`;
+  const seoTitle = `${cleanTitle} Free Download PC`;
+  const desc = game.description && game.description.length > 40
+    ? `Download ${cleanTitle} free for PC (${game.size}). ${game.description.substring(0, 110).trim()}...`
+    : `Download ${cleanTitle} free for PC (${game.size}). Direct download links, system requirements, and install guide on GameLord.`;
 
   const ogImage = game.poster_image || 'https://www.gamelord.site/icon.png';
 
   return {
-    title: cleanTitle,
+    title: seoTitle,
     description: desc,
+    keywords: [
+      cleanTitle,
+      `${cleanTitle} free download`,
+      `${cleanTitle} pc download`,
+      ...(game.categories || []),
+      'free pc games',
+      'GameLord',
+    ],
     alternates: {
       canonical: `/games/${id}`,
     },
     openGraph: {
-      title: `${cleanTitle} | GameLord`,
+      title: `${seoTitle} | GameLord`,
       description: desc,
       url: `https://www.gamelord.site/games/${id}`,
       images: [{ url: ogImage }],
@@ -138,7 +150,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${cleanTitle} | GameLord`,
+      title: `${seoTitle} | GameLord`,
       description: desc,
       images: [ogImage],
     },
@@ -152,6 +164,8 @@ export default async function GamePage({ params }: { params: { id: string } }) {
   if (!game) {
     notFound();
   }
+
+  const relatedGames = await getRelatedGames(game.id, game.categories?.[0]);
 
   let cleanTitle = game.title.replace(/ free download/i, '').trim();
   cleanTitle = cleanTitle.replace(/&#038;/g, '&').replace(/&amp;/g, '&').replace(/&#8211;/g, '-').replace(/&#8217;/g, "'").replace(/&#8220;/g, '"').replace(/&#8221;/g, '"');
@@ -344,10 +358,58 @@ export default async function GamePage({ params }: { params: { id: string } }) {
                    <span className="font-semibold text-gray-900 dark:text-white">{game.size}</span>
                  </div>
                </div>
+
+               <ShareButtons title={cleanTitle} gameId={game.id} />
             </div>
           </div>
           
         </div>
+
+        {/* Related Games for Higher Engagement & Internal SEO */}
+        {relatedGames && relatedGames.length > 0 && (
+          <section className="mt-16 pt-12 border-t border-gray-200 dark:border-white/10">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-extrabold text-gray-900 dark:text-white uppercase">
+                More {game.categories?.[0] ? `${game.categories[0]} ` : ''}Games
+              </h2>
+              <Link
+                href={game.categories?.[0] ? `/browse?category=${encodeURIComponent(game.categories[0])}` : '/browse?page=1'}
+                prefetch={false}
+                className="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                View All →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+              {relatedGames.map((rel) => (
+                <Link
+                  href={`/games/${rel.id}`}
+                  key={rel.id}
+                  prefetch={false}
+                  className="group flex flex-col relative rounded-xl overflow-hidden transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-xl border border-transparent hover:border-blue-500/50"
+                >
+                  <div className="aspect-[3/4] w-full bg-gray-200 dark:bg-zinc-800 relative overflow-hidden">
+                    <FallbackImage
+                      src={rel.poster_image || rel.screenshots?.[0] || '/icon.png'}
+                      fallbackSrc={rel.screenshots?.[0] || '/icon.png'}
+                      className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 ${rel.isAdult ? 'adult-content-image' : ''}`}
+                      alt={rel.title}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none" />
+                  </div>
+                  <div className="absolute bottom-0 left-0 w-full p-3 z-20">
+                    <h3 className="text-white font-bold text-xs leading-tight line-clamp-2 mb-1 drop-shadow-md">
+                      {rel.title}
+                    </h3>
+                    <span className="text-blue-400 text-[10px] font-extrabold uppercase tracking-wider">
+                      {rel.size}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
