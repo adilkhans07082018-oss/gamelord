@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { enqueueAdInjection } from '@/lib/adQueue';
 
 interface AdBannerProps {
   dataAdClient?: string;
@@ -44,21 +45,45 @@ export default function AdBanner({
       return;
     }
 
-    if (adRef.current && !injectedRef.current) {
+    const container = adRef.current;
+    if (container && !injectedRef.current) {
       injectedRef.current = true;
 
-      const confScript = document.createElement('script');
-      confScript.type = 'text/javascript';
-      confScript.text = `atOptions = { 'key': '${resolvedAdsterraKey}', 'format': 'iframe', 'height': ${height}, 'width': ${width}, 'params': {} };`;
+      enqueueAdInjection(
+        () =>
+          new Promise<void>((resolve) => {
+            let settled = false;
+            const done = () => {
+              if (!settled) {
+                settled = true;
+                resolve();
+              }
+            };
 
-      const invokeScript = document.createElement('script');
-      invokeScript.type = 'text/javascript';
-      invokeScript.src = `https://bellnewyork.org/22/${resolvedAdsterraKey}`;
-      invokeScript.setAttribute('data-cfasync', 'false');
-      invokeScript.onerror = () => setHidden(true);
+            const fallbackTimer = setTimeout(done, 3000);
 
-      adRef.current.appendChild(confScript);
-      adRef.current.appendChild(invokeScript);
+            const confScript = document.createElement('script');
+            confScript.type = 'text/javascript';
+            confScript.text = `atOptions = { 'key': '${resolvedAdsterraKey}', 'format': 'iframe', 'height': ${height}, 'width': ${width}, 'params': {} };`;
+
+            const invokeScript = document.createElement('script');
+            invokeScript.type = 'text/javascript';
+            invokeScript.src = `https://bellnewyork.org/22/${resolvedAdsterraKey}`;
+            invokeScript.setAttribute('data-cfasync', 'false');
+            invokeScript.onload = () => {
+              clearTimeout(fallbackTimer);
+              done();
+            };
+            invokeScript.onerror = () => {
+              clearTimeout(fallbackTimer);
+              setHidden(true);
+              done();
+            };
+
+            container.appendChild(confScript);
+            container.appendChild(invokeScript);
+          })
+      );
     }
   }, [dataAdClient, dataAdSlot, resolvedAdsterraKey, isValidAdsterraKey, width, height]);
 

@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Download, ShieldCheck } from 'lucide-react';
+import AdBanner from '@/components/AdBanner';
+import { enqueueAdInjection } from '@/lib/adQueue';
 
 export default function CountdownRedirect({
   targetUrl,
@@ -29,7 +31,7 @@ export default function CountdownRedirect({
     return () => clearInterval(timer);
   }, [timeLeft]);
 
-  // Inject Adsterra Script safely into empty container
+  // Inject Adsterra Script safely via shared queue
   useEffect(() => {
     const container = adRef.current;
     if (!container || injectedRef.current) return;
@@ -41,16 +43,6 @@ export default function CountdownRedirect({
 
     injectedRef.current = true;
 
-    const confScript = document.createElement('script');
-    confScript.type = 'text/javascript';
-    confScript.text = `atOptions = { 'key': '${resolvedKey}', 'format': 'iframe', 'height': 250, 'width': 300, 'params': {} };`;
-
-    const invokeScript = document.createElement('script');
-    invokeScript.type = 'text/javascript';
-    invokeScript.async = true;
-    invokeScript.setAttribute('data-cfasync', 'false');
-    invokeScript.src = `https://bellnewyork.org/22/${resolvedKey}`;
-
     const observer = new MutationObserver(() => {
       if (container.querySelector('iframe, img, a')) {
         setAdState('loaded');
@@ -59,17 +51,46 @@ export default function CountdownRedirect({
     });
     observer.observe(container, { childList: true, subtree: true });
 
-    invokeScript.onload = () => {
-      setAdState('loaded');
-    };
+    enqueueAdInjection(
+      () =>
+        new Promise<void>((resolve) => {
+          let settled = false;
+          const done = () => {
+            if (!settled) {
+              settled = true;
+              resolve();
+            }
+          };
 
-    invokeScript.onerror = () => {
-      observer.disconnect();
-      setAdState('blocked');
-    };
+          const fallbackTimer = setTimeout(done, 3000);
 
-    container.appendChild(confScript);
-    container.appendChild(invokeScript);
+          const confScript = document.createElement('script');
+          confScript.type = 'text/javascript';
+          confScript.text = `atOptions = { 'key': '${resolvedKey}', 'format': 'iframe', 'height': 250, 'width': 300, 'params': {} };`;
+
+          const invokeScript = document.createElement('script');
+          invokeScript.type = 'text/javascript';
+          invokeScript.async = true;
+          invokeScript.setAttribute('data-cfasync', 'false');
+          invokeScript.src = `https://bellnewyork.org/22/${resolvedKey}`;
+
+          invokeScript.onload = () => {
+            clearTimeout(fallbackTimer);
+            setAdState('loaded');
+            done();
+          };
+
+          invokeScript.onerror = () => {
+            clearTimeout(fallbackTimer);
+            observer.disconnect();
+            setAdState('blocked');
+            done();
+          };
+
+          container.appendChild(confScript);
+          container.appendChild(invokeScript);
+        })
+    );
 
     return () => observer.disconnect();
   }, [resolvedKey, isValidAdsterraKey]);
@@ -86,7 +107,7 @@ export default function CountdownRedirect({
       </div>
 
       <div className="p-8 w-full flex flex-col items-center">
-        {/* Ad Space */}
+        {/* Top 300x250 Ad Space */}
         <div className="w-full min-h-[90px] bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/5 rounded-xl mb-8 flex flex-col items-center justify-center p-2">
           <span className="text-[10px] text-gray-400 uppercase tracking-widest mb-2">
             Advertisement
@@ -137,6 +158,14 @@ export default function CountdownRedirect({
             </a>
           )}
         </div>
+
+        {/* Bottom 728x90 Leaderboard Banner below Download Button */}
+        <AdBanner
+          adsterraId="29da248d0d73c1ca465632b43d8e6e90"
+          width={728}
+          height={90}
+          className="mt-8 mb-0"
+        />
       </div>
     </div>
   );

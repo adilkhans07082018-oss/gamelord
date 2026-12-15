@@ -224,7 +224,9 @@ export default async function GamePage({ params }: { params: { id: string } }) {
           
           {/* Main Content Column */}
           <div className="w-full lg:w-2/3 space-y-12">
-            
+            {/* Top Leaderboard Banner above Media Gallery */}
+            <AdBanner adsterraId="29da248d0d73c1ca465632b43d8e6e90" width={728} height={90} className="mt-0 mb-6" />
+
             {/* Media Gallery (Trailer & Screenshots) */}
             <Suspense fallback={<div className="w-full aspect-video bg-zinc-900 animate-pulse rounded-2xl mb-12 shadow-xl border border-gray-200 dark:border-white/10" />}>
               <DynamicMediaGallery 

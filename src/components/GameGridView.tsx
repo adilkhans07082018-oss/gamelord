@@ -157,6 +157,9 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
           </div>
         </section>
 
+        {/* Bottom Grid Ad Banner above Pagination */}
+        <AdBanner adsterraId="10ca52da0c6b521eecfc32bac678bc5f" width={300} height={250} className="my-8" />
+
         {/* Pagination Controls */}
         <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 my-16">
           <Link
