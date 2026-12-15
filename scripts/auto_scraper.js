@@ -154,6 +154,7 @@ async function runAutoScraper() {
 
         let newGamesAdded = 0;
         let postersUpdated = 0;
+        const newGameUrls = [];
 
         for (const pageUrl of pagesToScrape) {
             const html = await fetchHtml(pageUrl);
@@ -196,14 +197,53 @@ async function runAutoScraper() {
                 console.log(`[SCRAPING NEW GAME] ${item.title}`);
                 const gameData = await scrapeGameDetails(item.link, item.img, item.cat);
                 if (gameData) {
-                    await gamesCollection.insertOne(gameData);
+                    const insertRes = await gamesCollection.insertOne(gameData);
                     newGamesAdded++;
+                    if (insertRes.insertedId) {
+                        newGameUrls.push(`https://www.gamelord.site/games/${insertRes.insertedId.toString()}`);
+                    }
                     console.log(`[SAVED] ${gameData.game_title}`);
                 }
             }
         }
 
         console.log(`Auto scraper finished. Added ${newGamesAdded} new games, updated ${postersUpdated} posters.`);
+
+        // Notify Bing, DuckDuckGo, Yahoo, and Yandex via IndexNow when new games are added
+        if (newGameUrls.length > 0) {
+            try {
+                const payload = JSON.stringify({
+                    host: 'www.gamelord.site',
+                    key: 'f4c8a91e7b2d4063a5e19c84d72b30f6',
+                    keyLocation: 'https://www.gamelord.site/f4c8a91e7b2d4063a5e19c84d72b30f6.txt',
+                    urlList: ['https://www.gamelord.site/', ...newGameUrls],
+                });
+                await new Promise((resolve) => {
+                    const req = https.request(
+                        'https://api.indexnow.org/indexnow',
+                        {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json; charset=utf-8',
+                                'Content-Length': Buffer.byteLength(payload),
+                            },
+                            timeout: 10000,
+                        },
+                        (res) => {
+                            res.resume();
+                            console.log(`IndexNow ping status: ${res.statusCode} (${newGameUrls.length} new URLs)`);
+                            resolve();
+                        }
+                    );
+                    req.on('error', () => resolve());
+                    req.on('timeout', () => { req.destroy(); resolve(); });
+                    req.write(payload);
+                    req.end();
+                });
+            } catch (idxErr) {
+                console.warn('IndexNow notification failed (non-fatal):', idxErr.message);
+            }
+        }
     } catch (e) {
         console.error("Auto scraper failed:", e);
     } finally {
