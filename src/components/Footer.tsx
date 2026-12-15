@@ -23,10 +23,10 @@ export default function Footer() {
           {/* Links Columns */}
           <div className="flex flex-col gap-3">
             <h4 className="text-white font-bold text-xs uppercase tracking-widest mb-2">Store</h4>
-            <Link href="#" className="text-sm text-gray-400 hover:text-white transition-colors">Browse</Link>
-            <Link href="#" className="text-sm text-gray-400 hover:text-white transition-colors">New Releases</Link>
-            <Link href="#" className="text-sm text-gray-400 hover:text-white transition-colors">Top Sellers</Link>
-            <Link href="#" className="text-sm text-gray-400 hover:text-white transition-colors">Special Offers</Link>
+            <Link href="/browse?page=1" className="text-sm text-gray-400 hover:text-white transition-colors">Browse All Games</Link>
+            <Link href="/" className="text-sm text-gray-400 hover:text-white transition-colors">New Releases</Link>
+            <Link href="/browse?category=Action" prefetch={false} className="text-sm text-gray-400 hover:text-white transition-colors">Action Games</Link>
+            <Link href="/browse?category=Adventure" prefetch={false} className="text-sm text-gray-400 hover:text-white transition-colors">Adventure Games</Link>
           </div>
 
           <div className="flex flex-col gap-3">
