@@ -27,7 +27,7 @@ import { getOptimizedImageUrl } from '@/lib/image';
 import AdBanner from '@/components/AdBanner';
 
 // ==========================================
-// 💰 MONETIZATION SETTINGS
+// ðŸ’° MONETIZATION SETTINGS
 // ==========================================
 // We are using our own highly-monetized internal redirect page!
 // No more shady third-party link shorteners blocking users.
@@ -120,15 +120,18 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
     ? (game.description.length > 150 ? game.description.substring(0, 150) + '...' : game.description) 
     : `Download ${cleanTitle} for free on PC.`;
 
-  const ogImage = game.poster_image || 'https://gamelord.site/icon.png';
+  const ogImage = game.poster_image || 'https://www.gamelord.site/icon.png';
 
   return {
     title: cleanTitle,
     description: desc,
+    alternates: {
+      canonical: `/games/${id}`,
+    },
     openGraph: {
       title: `${cleanTitle} | GameLord`,
       description: desc,
-      url: `https://gamelord.site/games/${id}`,
+      url: `https://www.gamelord.site/games/${id}`,
       images: [{ url: ogImage }],
       type: 'article',
     },
@@ -157,8 +160,8 @@ export default async function GamePage({ params }: { params: { id: string } }) {
     "@type": "VideoGame",
     "name": cleanTitle,
     "description": game.description || cleanTitle,
-    "image": game.poster_image || 'https://gamelord.site/icon.png',
-    "url": `https://gamelord.site/games/${game.id}`,
+    "image": game.poster_image || 'https://www.gamelord.site/icon.png',
+    "url": `https://www.gamelord.site/games/${game.id}`,
     "genre": game.categories || [],
     "applicationCategory": "Game",
     "operatingSystem": "Windows PC",

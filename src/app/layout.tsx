@@ -16,7 +16,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://gamelord.site'),
+  metadataBase: new URL('https://www.gamelord.site'),
+  alternates: {
+    canonical: '/',
+  },
   title: {
     default: "GameLord - Download Free PC Games",
     template: "%s | GameLord"
@@ -26,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "GameLord - Download Free PC Games",
     description: "Download the best free PC Games, Repacks, and highly compressed games.",
-    url: 'https://gamelord.site',
+    url: 'https://www.gamelord.site',
     siteName: 'GameLord',
     images: [
       {
