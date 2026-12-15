@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Download, ShieldCheck } from 'lucide-react';
 import AdBanner from '@/components/AdBanner';
-import { enqueueAdInjection } from '@/lib/adQueue';
 
 export default function CountdownRedirect({
   targetUrl,
@@ -15,14 +14,7 @@ export default function CountdownRedirect({
   adId: string;
 }) {
   const [timeLeft, setTimeLeft] = useState(15);
-  const [adState, setAdState] = useState<'loading' | 'loaded' | 'blocked'>('loading');
-  const adRef = useRef<HTMLDivElement>(null);
-  const injectedRef = useRef(false);
 
-  const resolvedKey = adId;
-  const isValidAdsterraKey = /^[a-f0-9]{32}$/i.test(resolvedKey);
-
-  // Countdown timer
   useEffect(() => {
     if (timeLeft <= 0) return;
     const timer = setInterval(() => {
@@ -30,70 +22,6 @@ export default function CountdownRedirect({
     }, 1000);
     return () => clearInterval(timer);
   }, [timeLeft]);
-
-  // Inject Non-Adult 160x300 Adsterra Script safely via shared queue
-  useEffect(() => {
-    const container = adRef.current;
-    if (!container || injectedRef.current) return;
-
-    if (!isValidAdsterraKey) {
-      setAdState('blocked');
-      return;
-    }
-
-    injectedRef.current = true;
-
-    const observer = new MutationObserver(() => {
-      if (container.querySelector('iframe, img, a')) {
-        setAdState('loaded');
-        observer.disconnect();
-      }
-    });
-    observer.observe(container, { childList: true, subtree: true });
-
-    enqueueAdInjection(
-      () =>
-        new Promise<void>((resolve) => {
-          let settled = false;
-          const done = () => {
-            if (!settled) {
-              settled = true;
-              resolve();
-            }
-          };
-
-          const fallbackTimer = setTimeout(done, 3000);
-
-          const confScript = document.createElement('script');
-          confScript.type = 'text/javascript';
-          confScript.text = `atOptions = { 'key': '${resolvedKey}', 'format': 'iframe', 'height': 300, 'width': 160, 'params': {} };`;
-
-          const invokeScript = document.createElement('script');
-          invokeScript.type = 'text/javascript';
-          invokeScript.async = true;
-          invokeScript.setAttribute('data-cfasync', 'false');
-          invokeScript.src = `https://bellnewyork.org/22/${resolvedKey}`;
-
-          invokeScript.onload = () => {
-            clearTimeout(fallbackTimer);
-            setAdState('loaded');
-            done();
-          };
-
-          invokeScript.onerror = () => {
-            clearTimeout(fallbackTimer);
-            observer.disconnect();
-            setAdState('blocked');
-            done();
-          };
-
-          container.appendChild(confScript);
-          container.appendChild(invokeScript);
-        })
-    );
-
-    return () => observer.disconnect();
-  }, [resolvedKey, isValidAdsterraKey]);
 
   return (
     <div className="flex flex-col items-center justify-center bg-white dark:bg-[#151515] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/10 max-w-4xl w-full mx-auto text-center overflow-hidden">
@@ -107,31 +35,14 @@ export default function CountdownRedirect({
       </div>
 
       <div className="p-8 w-full flex flex-col items-center">
-        {/* Top Non-Adult 160x300 Ad Space */}
-        <div className="w-full min-h-[90px] bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/5 rounded-xl mb-8 flex flex-col items-center justify-center p-2">
-          <span className="text-[10px] text-gray-400 uppercase tracking-widest mb-2">
-            Advertisement
-          </span>
-          {adState === 'blocked' ? (
-            <div className="w-[300px] py-8 px-4 flex flex-col items-center justify-center bg-gray-100 dark:bg-zinc-900 rounded border border-dashed border-gray-300 dark:border-white/10">
-              <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-                Ad blocked by a browser extension or adblocker.
-              </p>
-              <p className="text-[11px] text-gray-400 mt-1">
-                Please disable adblockers on gamelord.site to support free downloads.
-              </p>
-            </div>
-          ) : (
-            <div className="relative w-[160px] h-[300px] flex items-center justify-center">
-              {adState === 'loading' && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-200 dark:bg-zinc-800 rounded animate-pulse pointer-events-none">
-                  <span className="text-gray-400 text-xs font-semibold">Loading Ad...</span>
-                </div>
-              )}
-              <div ref={adRef} className="w-[160px] h-[300px] flex items-center justify-center" />
-            </div>
-          )}
-        </div>
+        {/* Top Non-Adult 160x300 Ad Space (mounts first so it loads first) */}
+        <AdBanner
+          adsterraId={adId}
+          width={160}
+          height={300}
+          className="mt-0 mb-8"
+          showBlockedNotice
+        />
 
         {/* Countdown / Download Button */}
         <div className="my-4 min-h-[120px] flex items-center justify-center">

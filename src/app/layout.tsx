@@ -61,11 +61,15 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
       <head>
-        {/* Preconnect to Ad & Image CDNs */}
+        {/* Preconnect & Preload Ad & Image CDNs for instant rendering */}
         <link rel="preconnect" href="https://wsrv.nl" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://wsrv.nl" />
         <link rel="preconnect" href="https://bellnewyork.org" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://bellnewyork.org" />
+        <link rel="preconnect" href="https://cdn.storageimagedisplay.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://cdn.storageimagedisplay.com" />
+        <link rel="preload" as="script" href="https://bellnewyork.org/22/3b8d7305607e67b8b05d053544fdba1a" />
+        <link rel="preload" as="script" href="https://bellnewyork.org/22/c7936636b338ee04e781e2e78ee95e8a" />
         <link rel="preconnect" href="https://repack-games.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://repack-games.com" />
 

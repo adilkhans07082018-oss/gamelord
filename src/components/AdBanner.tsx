@@ -10,6 +10,7 @@ interface AdBannerProps {
   width?: number;
   height?: number;
   className?: string;
+  showBlockedNotice?: boolean;
 }
 
 export default function AdBanner({
@@ -19,10 +20,11 @@ export default function AdBanner({
   width = 320,
   height = 50,
   className = '',
+  showBlockedNotice = false,
 }: AdBannerProps) {
   const adRef = useRef<HTMLDivElement>(null);
   const injectedRef = useRef(false);
-  const [hidden, setHidden] = useState(false);
+  const [adState, setAdState] = useState<'loading' | 'loaded' | 'blocked'>('loading');
 
   const resolvedAdsterraKey = adsterraId || '';
   const isValidAdsterraKey = /^[a-f0-9]{32}$/i.test(resolvedAdsterraKey);
@@ -31,20 +33,29 @@ export default function AdBanner({
     if (dataAdClient && dataAdSlot && typeof window !== 'undefined') {
       try {
         ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
+        setAdState('loaded');
       } catch {
-        setHidden(true);
+        setAdState('blocked');
       }
       return;
     }
 
     if (!isValidAdsterraKey) {
-      setHidden(true);
+      setAdState('blocked');
       return;
     }
 
     const container = adRef.current;
     if (container && !injectedRef.current) {
       injectedRef.current = true;
+
+      const observer = new MutationObserver(() => {
+        if (container.querySelector('iframe, img, a')) {
+          setAdState('loaded');
+          observer.disconnect();
+        }
+      });
+      observer.observe(container, { childList: true, subtree: true });
 
       enqueueAdInjection(
         () =>
@@ -57,7 +68,7 @@ export default function AdBanner({
               }
             };
 
-            const fallbackTimer = setTimeout(done, 3000);
+            const fallbackTimer = setTimeout(done, 2500);
 
             const confScript = document.createElement('script');
             confScript.type = 'text/javascript';
@@ -69,11 +80,13 @@ export default function AdBanner({
             invokeScript.setAttribute('data-cfasync', 'false');
             invokeScript.onload = () => {
               clearTimeout(fallbackTimer);
+              setAdState('loaded');
               done();
             };
             invokeScript.onerror = () => {
               clearTimeout(fallbackTimer);
-              setHidden(true);
+              observer.disconnect();
+              setAdState('blocked');
               done();
             };
 
@@ -81,26 +94,49 @@ export default function AdBanner({
             container.appendChild(invokeScript);
           })
       );
+
+      return () => observer.disconnect();
     }
   }, [dataAdClient, dataAdSlot, resolvedAdsterraKey, isValidAdsterraKey, width, height]);
 
-  if (hidden) return null;
+  if (adState === 'blocked' && !showBlockedNotice) return null;
 
   return (
     <div
-      className={`w-full flex justify-center items-center my-6 overflow-x-auto bg-gray-100 dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-2 relative ${className}`}
+      className={`w-full flex flex-col justify-center items-center my-6 overflow-x-auto bg-gray-100 dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-2 relative ${className}`}
       style={{ minHeight: `${height + 16}px` }}
     >
-      <span className="text-[10px] uppercase tracking-widest text-gray-400 absolute pointer-events-none">
+      <span className="text-[10px] uppercase tracking-widest text-gray-400 pointer-events-none mb-1">
         Advertisement
       </span>
 
-      {adsterraId && (
-        <div
-          ref={adRef}
-          className="z-10 relative flex justify-center items-center max-w-full"
-          style={{ minWidth: `${width}px`, minHeight: `${height}px` }}
-        />
+      {adState === 'blocked' && showBlockedNotice ? (
+        <div className="w-[300px] py-6 px-4 flex flex-col items-center justify-center bg-gray-100 dark:bg-zinc-900 rounded border border-dashed border-gray-300 dark:border-white/10 text-center">
+          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+            Ad blocked by a browser extension or adblocker.
+          </p>
+          <p className="text-[11px] text-gray-400 mt-1">
+            Please disable adblockers on gamelord.site to support free downloads.
+          </p>
+        </div>
+      ) : (
+        adsterraId && (
+          <div
+            className="relative flex justify-center items-center max-w-full"
+            style={{ width: `${width}px`, height: `${height}px` }}
+          >
+            {adState === 'loading' && (
+              <div className="absolute inset-0 flex items-center justify-center bg-gray-200/70 dark:bg-zinc-800/70 rounded animate-pulse pointer-events-none">
+                <span className="text-gray-400 text-[11px] font-semibold">Loading Ad...</span>
+              </div>
+            )}
+            <div
+              ref={adRef}
+              className="z-10 relative flex justify-center items-center max-w-full"
+              style={{ minWidth: `${width}px`, minHeight: `${height}px` }}
+            />
+          </div>
+        )
       )}
 
       {dataAdClient && dataAdSlot && (
