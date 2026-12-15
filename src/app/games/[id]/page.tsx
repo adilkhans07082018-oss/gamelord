@@ -280,7 +280,7 @@ export default async function GamePage({ params }: { params: { id: string } }) {
                </div>
 
                {/* Download Section Advertisement Banner */}
-               <AdBanner adsterraId="31555590" className="mb-6" />
+               <AdBanner adsterraId="10ca52da0c6b521eecfc32bac678bc5f" width={300} height={250} className="mb-6" />
 
                <div className="space-y-4 mb-8">
                  {game.downloadLinks && game.downloadLinks.length > 0 ? (

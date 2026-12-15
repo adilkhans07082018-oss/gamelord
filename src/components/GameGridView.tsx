@@ -96,7 +96,7 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
       <div className="w-full px-4 sm:px-8 lg:px-12 pt-8">
         {!q && !category && heroGames && heroGames.length > 0 && <HeroSlider games={heroGames} />}
 
-        <AdBanner adsterraId="31555590" />
+        <AdBanner adsterraId="29da248d0d73c1ca465632b43d8e6e90" width={728} height={90} />
 
         <section id="games-grid" className="mb-16 scroll-mt-24">
           <div className="flex items-center justify-between mb-6">

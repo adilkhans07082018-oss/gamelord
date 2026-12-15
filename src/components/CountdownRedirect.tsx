@@ -39,18 +39,16 @@ export default function CountdownRedirect({
     }
 
     injectedRef.current = true;
-    (window as any).atOptions = {
-      key: resolvedKey,
-      format: 'iframe',
-      height: 250,
-      width: 300,
-      params: {},
-    };
+
+    const confScript = document.createElement('script');
+    confScript.type = 'text/javascript';
+    confScript.text = `atOptions = { 'key': '${resolvedKey}', 'format': 'iframe', 'height': 250, 'width': 300, 'params': {} };`;
 
     const invokeScript = document.createElement('script');
     invokeScript.type = 'text/javascript';
     invokeScript.async = true;
-    invokeScript.src = `https://www.highperformanceformat.com/${resolvedKey}/invoke.js`;
+    invokeScript.setAttribute('data-cfasync', 'false');
+    invokeScript.src = `https://bellnewyork.org/22/${resolvedKey}`;
 
     const timeout = setTimeout(() => {
       setAdState((prev) => (prev === 'loading' ? 'unavailable' : prev));
@@ -66,6 +64,7 @@ export default function CountdownRedirect({
       setAdState('unavailable');
     };
 
+    adRef.current.appendChild(confScript);
     adRef.current.appendChild(invokeScript);
 
     return () => clearTimeout(timeout);
