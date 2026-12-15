@@ -35,11 +35,11 @@ export default function CountdownRedirect({
       </div>
 
       <div className="p-8 w-full flex flex-col items-center">
-        {/* Top Non-Adult 160x300 Ad Space (mounts first so it loads first) */}
+        {/* Top Mainstream 300x250 Ad Space (mounts first so it loads first) */}
         <AdBanner
           adsterraId={adId}
-          width={160}
-          height={300}
+          width={300}
+          height={250}
           className="mt-0 mb-8"
           showBlockedNotice
         />
@@ -80,11 +80,11 @@ export default function CountdownRedirect({
           )}
         </div>
 
-        {/* Bottom Non-Adult 320x50 Banner below Download Button */}
+        {/* Bottom Mainstream 728x90 Banner below Download Button */}
         <AdBanner
-          adsterraId="3b8d7305607e67b8b05d053544fdba1a"
-          width={320}
-          height={50}
+          adsterraId="29da248d0d73c1ca465632b43d8e6e90"
+          width={728}
+          height={90}
           className="mt-8 mb-0"
         />
       </div>

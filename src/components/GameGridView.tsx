@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import HeroSlider from '@/components/HeroSlider';
 import AdBanner from '@/components/AdBanner';
+import NativeAdBanner from '@/components/NativeAdBanner';
 import FallbackImage from '@/components/FallbackImage';
 import { getGamesData } from '@/lib/games';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
@@ -96,7 +97,7 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
       <div className="w-full px-4 sm:px-8 lg:px-12 pt-8">
         {!q && !category && heroGames && heroGames.length > 0 && <HeroSlider games={heroGames} />}
 
-        <AdBanner adsterraId="3b8d7305607e67b8b05d053544fdba1a" width={320} height={50} />
+        <AdBanner adsterraId="29da248d0d73c1ca465632b43d8e6e90" width={728} height={90} />
 
         <section id="games-grid" className="mb-16 scroll-mt-24">
           <div className="flex items-center justify-between mb-6">
@@ -157,8 +158,9 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
           </div>
         </section>
 
-        {/* Non-Adult 160x300 Banner above Pagination */}
-        <AdBanner adsterraId="c7936636b338ee04e781e2e78ee95e8a" width={160} height={300} className="my-8" />
+        {/* Mainstream Native 4:1 Ad Grid & 300x250 Banner above Pagination */}
+        <NativeAdBanner />
+        <AdBanner adsterraId="10ca52da0c6b521eecfc32bac678bc5f" width={300} height={250} className="my-8" />
 
         {/* Pagination Controls */}
         <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 my-16">

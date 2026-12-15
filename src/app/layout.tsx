@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -68,8 +69,8 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://bellnewyork.org" />
         <link rel="preconnect" href="https://cdn.storageimagedisplay.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.storageimagedisplay.com" />
-        <link rel="preload" as="script" href="https://bellnewyork.org/22/3b8d7305607e67b8b05d053544fdba1a" />
-        <link rel="preload" as="script" href="https://bellnewyork.org/22/c7936636b338ee04e781e2e78ee95e8a" />
+        <link rel="preload" as="script" href="https://bellnewyork.org/22/29da248d0d73c1ca465632b43d8e6e90" />
+        <link rel="preload" as="script" href="https://bellnewyork.org/22/10ca52da0c6b521eecfc32bac678bc5f" />
         <link rel="preconnect" href="https://repack-games.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://repack-games.com" />
 
@@ -91,6 +92,22 @@ export default function RootLayout({
           </main>
           <Footer />
         </ThemeProvider>
+
+        {/* Adsterra Popunder (Mainstream, Adult ads OFF) */}
+        <Script
+          id="adsterra-popunder"
+          src="https://accountut.com/1/98962142a3df93330ef765d34a5c0032"
+          strategy="afterInteractive"
+          data-cfasync="false"
+        />
+
+        {/* Adsterra Social Bar (Mainstream, Adult ads OFF) */}
+        <Script
+          id="adsterra-social-bar"
+          src="https://bellnewyork.org/14/c050975a7d75c3c5141cc633aecf744f"
+          strategy="lazyOnload"
+          data-cfasync="false"
+        />
       </body>
     </html>
   );

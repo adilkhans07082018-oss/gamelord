@@ -30,7 +30,7 @@ export default async function DownloadRedirectPage({
     const cleanTitle = game.game_title ? game.game_title.replace(/ free download/i, '').trim() : 'Game';
 
     // Using the Adsterra ID provided by the user
-    const ADSTERRA_ID = 'c7936636b338ee04e781e2e78ee95e8a';
+    const ADSTERRA_ID = '10ca52da0c6b521eecfc32bac678bc5f';
 
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-[#0a0a0a] pt-24 px-4 sm:px-8 pb-12 transition-colors duration-300">
