@@ -16,18 +16,15 @@ export default function AdBanner({
   dataAdClient,
   dataAdSlot,
   adsterraId,
-  width = 728,
-  height = 90,
+  width = 320,
+  height = 50,
   className = '',
 }: AdBannerProps) {
   const adRef = useRef<HTMLDivElement>(null);
   const injectedRef = useRef(false);
   const [hidden, setHidden] = useState(false);
 
-  const resolvedAdsterraKey =
-    (width === 300 ? process.env.NEXT_PUBLIC_ADSTERRA_DOWNLOAD_KEY : process.env.NEXT_PUBLIC_ADSTERRA_BANNER_KEY) ||
-    adsterraId ||
-    '';
+  const resolvedAdsterraKey = adsterraId || '';
   const isValidAdsterraKey = /^[a-f0-9]{32}$/i.test(resolvedAdsterraKey);
 
   useEffect(() => {
@@ -102,7 +99,7 @@ export default function AdBanner({
         <div
           ref={adRef}
           className="z-10 relative flex justify-center items-center max-w-full"
-          style={{ minWidth: `${Math.min(width, 300)}px`, minHeight: `${height}px` }}
+          style={{ minWidth: `${width}px`, minHeight: `${height}px` }}
         />
       )}
 

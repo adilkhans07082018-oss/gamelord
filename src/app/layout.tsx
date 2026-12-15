@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -88,22 +87,6 @@ export default function RootLayout({
           </main>
           <Footer />
         </ThemeProvider>
-
-        {/* Adsterra Popunder (Global High-RPM) */}
-        <Script
-          id="adsterra-popunder"
-          src="https://accountut.com/1/98962142a3df93330ef765d34a5c0032"
-          strategy="afterInteractive"
-          data-cfasync="false"
-        />
-
-        {/* Adsterra Social Bar (Global High-CTR) */}
-        <Script
-          id="adsterra-social-bar"
-          src="https://bellnewyork.org/14/c050975a7d75c3c5141cc633aecf744f"
-          strategy="lazyOnload"
-          data-cfasync="false"
-        />
       </body>
     </html>
   );

@@ -19,7 +19,7 @@ export default function CountdownRedirect({
   const adRef = useRef<HTMLDivElement>(null);
   const injectedRef = useRef(false);
 
-  const resolvedKey = process.env.NEXT_PUBLIC_ADSTERRA_DOWNLOAD_KEY || adId;
+  const resolvedKey = adId;
   const isValidAdsterraKey = /^[a-f0-9]{32}$/i.test(resolvedKey);
 
   // Countdown timer
@@ -31,7 +31,7 @@ export default function CountdownRedirect({
     return () => clearInterval(timer);
   }, [timeLeft]);
 
-  // Inject Adsterra Script safely via shared queue
+  // Inject Non-Adult 160x300 Adsterra Script safely via shared queue
   useEffect(() => {
     const container = adRef.current;
     if (!container || injectedRef.current) return;
@@ -66,7 +66,7 @@ export default function CountdownRedirect({
 
           const confScript = document.createElement('script');
           confScript.type = 'text/javascript';
-          confScript.text = `atOptions = { 'key': '${resolvedKey}', 'format': 'iframe', 'height': 250, 'width': 300, 'params': {} };`;
+          confScript.text = `atOptions = { 'key': '${resolvedKey}', 'format': 'iframe', 'height': 300, 'width': 160, 'params': {} };`;
 
           const invokeScript = document.createElement('script');
           invokeScript.type = 'text/javascript';
@@ -107,7 +107,7 @@ export default function CountdownRedirect({
       </div>
 
       <div className="p-8 w-full flex flex-col items-center">
-        {/* Top 300x250 Ad Space */}
+        {/* Top Non-Adult 160x300 Ad Space */}
         <div className="w-full min-h-[90px] bg-gray-50 dark:bg-black/30 border border-gray-100 dark:border-white/5 rounded-xl mb-8 flex flex-col items-center justify-center p-2">
           <span className="text-[10px] text-gray-400 uppercase tracking-widest mb-2">
             Advertisement
@@ -122,13 +122,13 @@ export default function CountdownRedirect({
               </p>
             </div>
           ) : (
-            <div className="relative w-[300px] h-[250px] flex items-center justify-center">
+            <div className="relative w-[160px] h-[300px] flex items-center justify-center">
               {adState === 'loading' && (
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-200 dark:bg-zinc-800 rounded animate-pulse pointer-events-none">
-                  <span className="text-gray-400 text-sm font-semibold">Loading Ad...</span>
+                  <span className="text-gray-400 text-xs font-semibold">Loading Ad...</span>
                 </div>
               )}
-              <div ref={adRef} className="w-[300px] h-[250px] flex items-center justify-center" />
+              <div ref={adRef} className="w-[160px] h-[300px] flex items-center justify-center" />
             </div>
           )}
         </div>
@@ -158,7 +158,7 @@ export default function CountdownRedirect({
                 Download Now
               </a>
               <a
-                href="https://ardance.org/4/1773db6b4a257c898f577f3b133865d9"
+                href="https://asiafilm.org/4/8efac017dae2ccfc8760291f72853d61"
                 target="_blank"
                 rel="noopener noreferrer nofollow sponsored"
                 className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
@@ -169,11 +169,11 @@ export default function CountdownRedirect({
           )}
         </div>
 
-        {/* Bottom 728x90 Leaderboard Banner below Download Button */}
+        {/* Bottom Non-Adult 320x50 Banner below Download Button */}
         <AdBanner
-          adsterraId="29da248d0d73c1ca465632b43d8e6e90"
-          width={728}
-          height={90}
+          adsterraId="3b8d7305607e67b8b05d053544fdba1a"
+          width={320}
+          height={50}
           className="mt-8 mb-0"
         />
       </div>

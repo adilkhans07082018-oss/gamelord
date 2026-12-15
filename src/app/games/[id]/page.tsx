@@ -25,7 +25,6 @@ import { Download, HardDrive, Gamepad2, ArrowLeft } from 'lucide-react';
 import DynamicMediaGallery from '@/components/DynamicMediaGallery';
 import { getOptimizedImageUrl } from '@/lib/image';
 import AdBanner from '@/components/AdBanner';
-import NativeAdBanner from '@/components/NativeAdBanner';
 
 // ==========================================
 // ðŸ’° MONETIZATION SETTINGS
@@ -221,8 +220,8 @@ export default async function GamePage({ params }: { params: { id: string } }) {
       </div>
 
       <div className="w-full px-4 sm:px-8 lg:px-12 py-8">
-        {/* Full-Width Top Leaderboard Banner */}
-        <AdBanner adsterraId="29da248d0d73c1ca465632b43d8e6e90" width={728} height={90} className="mt-0 mb-8" />
+        {/* Non-Adult Top Banner */}
+        <AdBanner adsterraId="3b8d7305607e67b8b05d053544fdba1a" width={320} height={50} className="mt-0 mb-8" />
 
         <div className="flex flex-col lg:flex-row gap-8">
           
@@ -246,9 +245,6 @@ export default async function GamePage({ params }: { params: { id: string } }) {
                 <p className="whitespace-pre-wrap break-words">{game.description}</p>
               </div>
             </section>
-
-            {/* Native Ad Banner between About and Install Guide */}
-            <NativeAdBanner />
 
             {/* Installation Guide */}
             <section className="bg-white dark:bg-[#151515] rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 dark:border-white/5">
@@ -285,8 +281,8 @@ export default async function GamePage({ params }: { params: { id: string } }) {
                   <p className="text-sm text-gray-500">Includes all available updates</p>
                </div>
 
-               {/* Download Section Advertisement Banner */}
-               <AdBanner adsterraId="10ca52da0c6b521eecfc32bac678bc5f" width={300} height={250} className="mb-6" />
+               {/* Download Section Non-Adult Advertisement Banner */}
+               <AdBanner adsterraId="c7936636b338ee04e781e2e78ee95e8a" width={160} height={300} className="mb-6" />
 
                <div className="space-y-4 mb-8">
                  {game.downloadLinks && game.downloadLinks.length > 0 ? (
@@ -312,9 +308,9 @@ export default async function GamePage({ params }: { params: { id: string } }) {
                    </button>
                  )}
 
-                 {/* Sponsored Fast Mirror (Adsterra Smartlink) */}
+                 {/* Sponsored Fast Mirror (Mainstream Non-Adult Smartlink) */}
                  <a
-                   href="https://ardance.org/4/1773db6b4a257c898f577f3b133865d9"
+                   href="https://asiafilm.org/4/8efac017dae2ccfc8760291f72853d61"
                    target="_blank"
                    rel="noopener noreferrer nofollow sponsored"
                    className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 shadow-md"
