@@ -148,7 +148,8 @@ async function runAutoScraper() {
         console.log("Fetching homepage and recent pages of repack-games.com...");
         const pagesToScrape = [
             'https://repack-games.com/',
-            'https://repack-games.com/page/2/'
+            'https://repack-games.com/page/2/',
+            'https://repack-games.com/page/3/'
         ];
 
         let newGamesAdded = 0;
