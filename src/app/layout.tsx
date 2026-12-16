@@ -22,14 +22,14 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   title: {
-    default: "GameLord - Download Free PC Games",
+    default: "GameLord - Free Download Games for PC",
     template: "%s | GameLord"
   },
-  description: "Download the best free PC Games, Repacks, and highly compressed games. Direct download links and torrents for action, adventure, RPG, and more.",
-  keywords: ["free pc games", "download games", "game repacks", "highly compressed games", "pc games direct download", "GameLord"],
+  description: "Free download games for PC on GameLord. Explore thousands of action, adventure, RPG, racing, and indie Windows PC games with fast direct links and system requirements.",
+  keywords: ["free download games for pc", "free pc games", "download games for pc", "pc games free download", "windows pc games", "GameLord"],
   openGraph: {
-    title: "GameLord - Download Free PC Games",
-    description: "Download the best free PC Games, Repacks, and highly compressed games.",
+    title: "GameLord - Free Download Games for PC",
+    description: "Free download games for PC on GameLord. Explore thousands of Windows PC games with direct download links and system requirements.",
     url: 'https://www.gamelord.site',
     siteName: 'GameLord',
     images: [
@@ -45,8 +45,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "GameLord - Download Free PC Games",
-    description: "Download the best free PC Games, Repacks, and highly compressed games.",
+    title: "GameLord - Free Download Games for PC",
+    description: "Free download games for PC on GameLord with fast direct links and system requirements.",
     images: ['/icon.png'],
   },
   verification: {
@@ -85,6 +85,23 @@ export default function RootLayout({
         }} />
       </head>
       <body className="bg-white dark:bg-black text-gray-900 dark:text-white min-h-screen flex flex-col antialiased transition-colors duration-300">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              name: 'GameLord',
+              alternateName: 'GameLord PC Games',
+              url: 'https://www.gamelord.site',
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: 'https://www.gamelord.site/browse?q={search_term_string}',
+                'query-input': 'required name=search_term_string',
+              },
+            }),
+          }}
+        />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <Navbar />
           <main className="flex-grow pt-14">
