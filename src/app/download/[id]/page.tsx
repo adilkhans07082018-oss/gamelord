@@ -3,6 +3,13 @@ import { ObjectId } from 'mongodb';
 import { notFound } from 'next/navigation';
 import CountdownRedirect from '@/components/CountdownRedirect';
 
+export const metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 export default async function DownloadRedirectPage({
   params,
   searchParams,

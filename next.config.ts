@@ -30,11 +30,11 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: 'CDN-Cache-Control',
-            value: 'public, s-maxage=3600, stale-while-revalidate=86400',
+            value: 'public, s-maxage=21600, stale-while-revalidate=86400',
           },
           {
             key: 'Vercel-CDN-Cache-Control',
-            value: 'public, s-maxage=3600, stale-while-revalidate=86400',
+            value: 'public, s-maxage=21600, stale-while-revalidate=86400',
           },
         ],
       },

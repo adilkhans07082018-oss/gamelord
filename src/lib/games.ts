@@ -154,7 +154,7 @@ const getCachedGamesQuery = unstable_cache(
   async (page: number, limit: number, categoryKey: string) =>
     fetchGamesFromDb(page, limit, categoryKey, ''),
   ['games-grid-v3'],
-  { revalidate: 21600 }
+  { revalidate: 43200 }
 );
 
 export async function getGamesData(page: number, limit: number = 40, category?: string, searchQuery?: string) {
