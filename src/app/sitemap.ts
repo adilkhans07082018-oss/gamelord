@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 import clientPromise from '@/lib/mongodb';
 
-export const revalidate = 86400; // Cache for 24 hours
+export const dynamic = 'force-dynamic'; // Cached via Edge CDN headers to avoid large ISR Writes
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.gamelord.site';

@@ -104,54 +104,57 @@ export const getCachedHeroGames = unstable_cache(
   { revalidate: 86400 }
 );
 
+async function fetchGamesFromDb(page: number, limit: number, categoryKey: string, searchKey: string) {
+  const client = await clientPromise;
+  const db = client.db('GameLord');
+  const skip = (page - 1) * limit;
+  const collection = db.collection('games');
+
+  const query: Record<string, any> = {};
+  if (categoryKey) {
+    query.categories = categoryKey;
+  }
+  if (searchKey) {
+    query.$text = { $search: searchKey };
+  }
+
+  const hasFilter = Boolean(categoryKey || searchKey);
+
+  const [games, totalGames] = await Promise.all([
+    collection
+      .find(query, {
+        projection: {
+          game_title: 1,
+          game_size: 1,
+          website_name: 1,
+          poster_image: 1,
+          categories: 1,
+          system_requirements: 1,
+          screenshots: { $slice: 1 },
+        },
+      })
+      .sort({ _id: -1 })
+      .skip(skip)
+      .limit(limit)
+      .toArray(),
+    hasFilter ? collection.countDocuments(query) : collection.estimatedDocumentCount(),
+  ]);
+
+  const isCategoryAdult = categoryKey
+    ? adultKeywords.some((k) => categoryKey.toLowerCase().includes(k))
+    : false;
+
+  return {
+    games: games.map((g) => formatGame(g, isCategoryAdult)),
+    totalPages: Math.ceil(totalGames / limit),
+  };
+}
+
 const getCachedGamesQuery = unstable_cache(
-  async (page: number, limit: number, categoryKey: string, searchKey: string) => {
-    const client = await clientPromise;
-    const db = client.db('GameLord');
-    const skip = (page - 1) * limit;
-    const collection = db.collection('games');
-
-    const query: Record<string, any> = {};
-    if (categoryKey) {
-      query.categories = categoryKey;
-    }
-    if (searchKey) {
-      query.$text = { $search: searchKey };
-    }
-
-    const hasFilter = Boolean(categoryKey || searchKey);
-
-    const [games, totalGames] = await Promise.all([
-      collection
-        .find(query, {
-          projection: {
-            game_title: 1,
-            game_size: 1,
-            website_name: 1,
-            poster_image: 1,
-            categories: 1,
-            system_requirements: 1,
-            screenshots: { $slice: 1 },
-          },
-        })
-        .sort({ _id: -1 })
-        .skip(skip)
-        .limit(limit)
-        .toArray(),
-      hasFilter ? collection.countDocuments(query) : collection.estimatedDocumentCount(),
-    ]);
-
-    const isCategoryAdult = categoryKey
-      ? adultKeywords.some((k) => categoryKey.toLowerCase().includes(k))
-      : false;
-
-    return {
-      games: games.map((g) => formatGame(g, isCategoryAdult)),
-      totalPages: Math.ceil(totalGames / limit),
-    };
-  },
-  ['games-grid-v2'],
-  { revalidate: 600 }
+  async (page: number, limit: number, categoryKey: string) =>
+    fetchGamesFromDb(page, limit, categoryKey, ''),
+  ['games-grid-v3'],
+  { revalidate: 21600 }
 );
 
 export async function getGamesData(page: number, limit: number = 40, category?: string, searchQuery?: string) {
@@ -160,7 +163,9 @@ export async function getGamesData(page: number, limit: number = 40, category?: 
   const needHero = !categoryKey && !searchKey;
 
   const [gridData, heroGames] = await Promise.all([
-    getCachedGamesQuery(page, limit, categoryKey, searchKey),
+    searchKey
+      ? fetchGamesFromDb(page, limit, categoryKey, searchKey)
+      : getCachedGamesQuery(page, limit, categoryKey),
     needHero ? getCachedHeroGames() : Promise.resolve([]),
   ]);
 
@@ -171,14 +176,14 @@ export async function getGamesData(page: number, limit: number = 40, category?: 
   };
 }
 
-export const getRelatedGames = unstable_cache(
-  async (excludeId: string, category?: string) => {
+const getCachedRelatedByCategory = unstable_cache(
+  async (categoryKey: string) => {
     try {
       const client = await clientPromise;
       const db = client.db('GameLord');
       const collection = db.collection('games');
 
-      const query: Record<string, any> = category ? { categories: category } : {};
+      const query: Record<string, any> = categoryKey !== 'all' ? { categories: categoryKey } : {};
       const docs = await collection
         .find(query, {
           projection: {
@@ -195,14 +200,16 @@ export const getRelatedGames = unstable_cache(
         .limit(9)
         .toArray();
 
-      return docs
-        .filter((d) => d._id.toString() !== excludeId)
-        .slice(0, 6)
-        .map((d) => formatGame(d, false));
+      return docs.map((d) => formatGame(d, false));
     } catch {
       return [];
     }
   },
-  ['related-games-v1'],
-  { revalidate: 3600 }
+  ['related-games-cat-v1'],
+  { revalidate: 43200 }
 );
+
+export async function getRelatedGames(excludeId: string, category?: string) {
+  const cached = await getCachedRelatedByCategory(category || 'all');
+  return cached.filter((g) => g.id !== excludeId).slice(0, 6);
+}

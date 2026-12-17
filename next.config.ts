@@ -30,11 +30,11 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: 'CDN-Cache-Control',
-            value: 'public, s-maxage=600, stale-while-revalidate=86400',
+            value: 'public, s-maxage=3600, stale-while-revalidate=86400',
           },
           {
             key: 'Vercel-CDN-Cache-Control',
-            value: 'public, s-maxage=600, stale-while-revalidate=86400',
+            value: 'public, s-maxage=3600, stale-while-revalidate=86400',
           },
         ],
       },
@@ -43,11 +43,24 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: 'CDN-Cache-Control',
-            value: 'public, s-maxage=3600, stale-while-revalidate=86400',
+            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
           },
           {
             key: 'Vercel-CDN-Cache-Control',
-            value: 'public, s-maxage=3600, stale-while-revalidate=86400',
+            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
+          },
+        ],
+      },
+      {
+        source: '/sitemap.xml',
+        headers: [
+          {
+            key: 'CDN-Cache-Control',
+            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
+          },
+          {
+            key: 'Vercel-CDN-Cache-Control',
+            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
           },
         ],
       },

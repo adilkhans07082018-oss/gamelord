@@ -117,7 +117,7 @@ export default async function GameGridView({ page = 1, category, q }: GameGridVi
               <Link
                 href={`/games/${game.id}`}
                 key={game.id}
-                prefetch={i < 12 ? undefined : false}
+                prefetch={false}
                 className="group flex flex-col relative rounded-xl overflow-hidden transition-all duration-300 hover:scale-105 hover:z-10 shadow-sm hover:shadow-2xl border border-transparent hover:border-blue-500/50 dark:hover:border-blue-400/50"
               >
                 <div className="aspect-[3/4] w-full bg-gray-200 dark:bg-zinc-800 relative overflow-hidden">
