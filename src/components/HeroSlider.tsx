@@ -46,9 +46,15 @@ export default function HeroSlider({ games }: { games: Game[] }) {
             <div className="inline-block px-3 py-1 bg-blue-600 text-white text-xs font-bold rounded-full mb-4 uppercase tracking-wider shadow-lg">
               Featured Game
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold text-white mb-4 leading-tight drop-shadow-lg line-clamp-2">
-              {game.title}
-            </h1>
+            {index === 0 ? (
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold text-white mb-4 leading-tight drop-shadow-lg line-clamp-2">
+                {game.title}
+              </h1>
+            ) : (
+              <h2 className="text-3xl sm:text-4xl md:text-6xl font-extrabold text-white mb-4 leading-tight drop-shadow-lg line-clamp-2">
+                {game.title}
+              </h2>
+            )}
             <p className="text-gray-200 text-sm md:text-lg mb-6 line-clamp-2 max-w-xl drop-shadow-md">
               Experience the next generation of gaming. Explore breathtaking worlds, overcome challenges, and discover an unforgettable journey.
             </p>

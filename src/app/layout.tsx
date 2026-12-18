@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     default: "GameLord - Free Download Games for PC",
     template: "%s | GameLord"
   },
-  description: "Free download games for PC on GameLord. Explore thousands of action, adventure, RPG, racing, and indie Windows PC games with fast direct links and system requirements.",
+  description: "Free download games for PC on GameLord. Explore thousands of action, adventure, RPG, and indie Windows games with fast direct links and guides.",
   keywords: ["free download games for pc", "free pc games", "download games for pc", "pc games free download", "windows pc games", "GameLord"],
   openGraph: {
     title: "GameLord - Free Download Games for PC",
