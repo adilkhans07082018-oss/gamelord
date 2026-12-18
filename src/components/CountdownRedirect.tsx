@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Download, ShieldCheck } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Download, ShieldCheck, ShieldAlert, RotateCw } from 'lucide-react';
 import AdBanner from '@/components/AdBanner';
 
 export default function CountdownRedirect({
@@ -14,17 +14,54 @@ export default function CountdownRedirect({
   adId: string;
 }) {
   const [timeLeft, setTimeLeft] = useState(15);
+  const [adStatus, setAdStatus] = useState<'loading' | 'loaded' | 'blocked'>('loading');
+  const [baitBlocked, setBaitBlocked] = useState(false);
+  const baitRef = useRef<HTMLDivElement>(null);
 
+  const isAdblockDetected = adStatus === 'blocked' || baitBlocked;
+
+  const handleAdStatusChange = useCallback((status: 'loading' | 'loaded' | 'blocked') => {
+    setAdStatus(status);
+  }, []);
+
+  // Bait element check for cosmetic / CSS adblockers
   useEffect(() => {
-    if (timeLeft <= 0) return;
+    const timer = setTimeout(() => {
+      const bait = baitRef.current;
+      if (!bait) return;
+      const style = window.getComputedStyle(bait);
+      if (
+        bait.offsetHeight === 0 ||
+        style.display === 'none' ||
+        style.visibility === 'hidden'
+      ) {
+        setBaitBlocked(true);
+      }
+    }, 700);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Countdown pauses automatically if an adblocker is active
+  useEffect(() => {
+    if (timeLeft <= 0 || isAdblockDetected) return;
     const timer = setInterval(() => {
       setTimeLeft((prev) => prev - 1);
     }, 1000);
     return () => clearInterval(timer);
-  }, [timeLeft]);
+  }, [timeLeft, isAdblockDetected]);
 
   return (
-    <div className="flex flex-col items-center justify-center bg-white dark:bg-[#151515] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/10 max-w-4xl w-full mx-auto text-center overflow-hidden">
+    <div className="flex flex-col items-center justify-center bg-white dark:bg-[#151515] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/10 max-w-4xl w-full mx-auto text-center overflow-hidden relative">
+      {/* Hidden adblock bait element */}
+      <div
+        ref={baitRef}
+        className="adsbox ad-banner pub_300x250"
+        style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px' }}
+        aria-hidden="true"
+      >
+        &nbsp;
+      </div>
+
       {/* Header */}
       <div className="w-full bg-blue-600 p-6 text-white">
         <ShieldCheck className="w-12 h-12 mx-auto mb-2 opacity-90" />
@@ -35,18 +72,39 @@ export default function CountdownRedirect({
       </div>
 
       <div className="p-8 w-full flex flex-col items-center">
-        {/* Top Mainstream 300x250 Ad Space (mounts first so it loads first) */}
+        {/* Top Mainstream 300x250 Ad Space */}
         <AdBanner
           adsterraId={adId}
           width={300}
           height={250}
           className="mt-0 mb-8"
           showBlockedNotice
+          onAdStatusChange={handleAdStatusChange}
         />
 
-        {/* Countdown / Download Button */}
-        <div className="my-4 min-h-[120px] flex items-center justify-center">
-          {timeLeft > 0 ? (
+        {/* Anti-Adblock Gate OR Countdown / Download Button */}
+        <div className="my-4 min-h-[140px] flex items-center justify-center w-full">
+          {isAdblockDetected ? (
+            <div className="max-w-md w-full bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-500/30 rounded-2xl p-6 flex flex-col items-center">
+              <ShieldAlert className="w-10 h-10 text-red-600 dark:text-red-400 mb-3" />
+              <h2 className="text-lg font-extrabold text-red-700 dark:text-red-400 uppercase tracking-wide">
+                Adblocker Detected
+              </h2>
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-2 leading-relaxed">
+                GameLord stays 100% free thanks to non-intrusive ads. Please pause your adblocker
+                (Brave Shields, uBlock, or AdBlock) for <span className="font-bold">gamelord.site</span>,
+                then reload to unlock your download.
+              </p>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="mt-5 inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition-transform hover:scale-105 cursor-pointer"
+              >
+                <RotateCw className="w-4 h-4" />
+                I Disabled My Adblocker — Reload
+              </button>
+            </div>
+          ) : timeLeft > 0 ? (
             <div className="flex flex-col items-center transform transition-all">
               <div className="text-7xl font-black text-blue-600 dark:text-blue-500 mb-2 drop-shadow-sm">
                 {timeLeft}

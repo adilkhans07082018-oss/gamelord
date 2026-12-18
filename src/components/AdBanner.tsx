@@ -11,6 +11,7 @@ interface AdBannerProps {
   height?: number;
   className?: string;
   showBlockedNotice?: boolean;
+  onAdStatusChange?: (status: 'loading' | 'loaded' | 'blocked') => void;
 }
 
 export default function AdBanner({
@@ -21,10 +22,15 @@ export default function AdBanner({
   height = 50,
   className = '',
   showBlockedNotice = false,
+  onAdStatusChange,
 }: AdBannerProps) {
   const adRef = useRef<HTMLDivElement>(null);
   const injectedRef = useRef(false);
   const [adState, setAdState] = useState<'loading' | 'loaded' | 'blocked'>('loading');
+
+  useEffect(() => {
+    onAdStatusChange?.(adState);
+  }, [adState, onAdStatusChange]);
 
   const resolvedAdsterraKey = adsterraId || '';
   const isValidAdsterraKey = /^[a-f0-9]{32}$/i.test(resolvedAdsterraKey);
